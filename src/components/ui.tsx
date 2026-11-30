@@ -1,3 +1,4 @@
+import { useLanguage } from "../lib/language-context";
 import React from "react";
 import { getHelp } from "./help";
 
@@ -12,21 +13,23 @@ export function Field({
   children: React.ReactNode;
   hint?: string;
 }) {
+  const { t: tr } = useLanguage();
   const help = getHelp(label);
   return (
     <label className="field">
       <span className="field-label">
-        {label}
+        {tr(label)}
         {help && <HelpIcon what={help.what} example={help.example} />}
       </span>
       {children}
-      {hint && <span className="field-hint">{hint}</span>}
+      {hint && <span className="field-hint">{tr(hint)}</span>}
     </label>
   );
 }
 
 // Small ⓘ icon that opens a popup explaining the field.
 function HelpIcon({ what, example }: { what: string; example: string }) {
+  const { t: tr } = useLanguage();
   const [open, setOpen] = React.useState(false);
   return (
     <span
@@ -37,12 +40,12 @@ function HelpIcon({ what, example }: { what: string; example: string }) {
         setOpen((o) => !o);
       }}
     >
-      <span className="help-icon" role="button" tabIndex={0} title="Help">ⓘ</span>
+      <span className="help-icon" role="button" tabIndex={0} title={tr("Help")}>ⓘ</span>
       {open && (
         <span className="help-popup" onClick={(e) => e.stopPropagation()}>
-          <span className="help-popup-what">{what}</span>
-          <span className="help-popup-ex-label">Example</span>
-          <span className="help-popup-ex">{example}</span>
+          <span className="help-popup-what">{tr(what)}</span>
+          <span className="help-popup-ex-label">{tr("Example")}</span>
+          <span className="help-popup-ex">{tr(example)}</span>
         </span>
       )}
     </span>
@@ -58,12 +61,13 @@ export function TextField({
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const { t: tr } = useLanguage();
   return (
     <input
       type="text"
       className="input"
       value={value}
-      placeholder={placeholder}
+      placeholder={placeholder ? tr(placeholder) : undefined}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -80,12 +84,13 @@ export function TextArea({
   placeholder?: string;
   rows?: number;
 }) {
+  const { t: tr } = useLanguage();
   return (
     <textarea
       className="input textarea"
       rows={rows}
       value={value}
-      placeholder={placeholder}
+      placeholder={placeholder ? tr(placeholder) : undefined}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -100,6 +105,7 @@ export function Select<T extends string>({
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
 }) {
+  const { t: tr } = useLanguage();
   return (
     <select
       className="input"
@@ -108,7 +114,7 @@ export function Select<T extends string>({
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
-          {o.label}
+          {tr(o.label)}
         </option>
       ))}
     </select>
@@ -129,6 +135,7 @@ export function Combobox({
   options: string[];
   placeholder?: string;
 }) {
+  const { t: tr } = useLanguage();
   const listId = `dl-${comboboxSeq++}`;
   return (
     <>
@@ -137,7 +144,7 @@ export function Combobox({
         className="input"
         list={listId}
         value={value}
-        placeholder={placeholder}
+        placeholder={placeholder ? tr(placeholder) : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
       <datalist id={listId}>
@@ -158,25 +165,28 @@ export function Checkbox({
   onChange: (v: boolean) => void;
   label: string;
 }) {
+  const { t: tr } = useLanguage();
   return (
     <label className="checkbox">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{label}</span>
+      <span>{tr(label)}</span>
     </label>
   );
 }
 
 export function AddButton({ onClick, label }: { onClick: () => void; label: string }) {
+  const { t: tr } = useLanguage();
   return (
     <button type="button" className="btn btn-ghost btn-add" onClick={onClick}>
-      + {label}
+      + {tr(label)}
     </button>
   );
 }
 
 export function RemoveButton({ onClick }: { onClick: () => void }) {
+  const { t: tr } = useLanguage();
   return (
-    <button type="button" className="btn btn-icon" title="Remove" onClick={onClick}>
+    <button type="button" className="btn btn-icon" title={tr("Remove")} onClick={onClick}>
       ✕
     </button>
   );
@@ -218,6 +228,7 @@ export function NumberField({
   step?: number;
   placeholder?: string;
 }) {
+  const { t: tr } = useLanguage();
   return (
     <input
       type="number"
@@ -226,7 +237,7 @@ export function NumberField({
       min={min}
       max={max}
       step={step}
-      placeholder={placeholder}
+      placeholder={placeholder ? tr(placeholder) : undefined}
       onChange={(e) => {
         const v = e.target.value;
         onChange(v === "" ? "" : Number(v));
@@ -247,6 +258,7 @@ export function TagInput({
   placeholder?: string;
   suggestions?: string[];
 }) {
+  const { t: tr } = useLanguage();
   const [draft, setDraft] = React.useState("");
   const add = (raw: string) => {
     const v = raw.trim();
@@ -259,14 +271,14 @@ export function TagInput({
         {tags.map((t) => (
           <span key={t} className="tag">
             {t}
-            <button type="button" className="tag-x" onClick={() => onChange(tags.filter((x) => x !== t))} aria-label={`Remove ${t}`}>✕</button>
+            <button type="button" className="tag-x" onClick={() => onChange(tags.filter((x) => x !== t))} aria-label={`${tr("Remove")} ${t}`}>✕</button>
           </span>
         ))}
         <input
           className="input tag-draft"
           value={draft}
           list={suggestions ? `tag-dl-${tags.length}` : undefined}
-          placeholder={placeholder || "type + Enter"}
+          placeholder={tr(placeholder || "type + Enter")}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === ",") {
@@ -325,6 +337,7 @@ export function PriorityField({
   value: "high" | "medium" | "low";
   onChange: (v: "high" | "medium" | "low") => void;
 }) {
+  const { t: tr } = useLanguage();
   const opts: { v: "high" | "medium" | "low"; label: string }[] = [
     { v: "high", label: "High" },
     { v: "medium", label: "Medium" },
@@ -339,7 +352,7 @@ export function PriorityField({
           className={`priority-btn priority-${o.v} ${value === o.v ? "active" : ""}`}
           onClick={() => onChange(o.v)}
         >
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -358,6 +371,7 @@ export function SearchableSelect({
   options: string[];
   placeholder?: string;
 }) {
+  const { t: tr } = useLanguage();
   const [query, setQuery] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const filtered = options.filter((o) => o.toLowerCase().includes(query.toLowerCase()));
@@ -366,14 +380,14 @@ export function SearchableSelect({
       <input
         className="input"
         value={open ? query : value}
-        placeholder={placeholder || "Search…"}
+        placeholder={tr(placeholder || "Search…")}
         onFocus={() => { setOpen(true); setQuery(""); }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onChange={(e) => setQuery(e.target.value)}
       />
       {open && (
         <div className="searchable-list">
-          {filtered.length === 0 && <div className="searchable-empty">No matches</div>}
+          {filtered.length === 0 && <div className="searchable-empty">{tr("No matches")}</div>}
           {filtered.map((o) => (
             <button
               key={o}

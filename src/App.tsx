@@ -1,3 +1,4 @@
+import { useLanguage } from "./lib/language-context";
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import type { BepDocument, BepBundle, BepMode } from "./types/bep";
@@ -31,6 +32,7 @@ import { Wiki } from "./components/Wiki";
 type View = "projects" | "wizard" | "wiki";
 
 function App() {
+  const { t: tr } = useLanguage();
   const [view, setView] = useState<View>("projects");
   const [bundle, setBundle] = useState<BepBundle | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
@@ -64,7 +66,7 @@ function App() {
     try {
       setProjects(await listProjectsApi());
     } catch (e: any) {
-      showToast("Could not load projects: " + e.message);
+      showToast(tr("Could not load projects: ") + e.message);
     }
   };
 
@@ -100,7 +102,7 @@ function App() {
       setIsNew(false);
       setView("wizard");
     } catch (e: any) {
-      showToast("Open failed: " + e.message);
+      showToast(tr("Open failed: ") + e.message);
     } finally {
       setLoading(false);
     }
@@ -118,9 +120,9 @@ function App() {
         setActiveProjectId(projectIdFromName(b.current.projectName));
         setIsNew(false);
         setView("wizard");
-        showToast("Imported BEP bundle");
+        showToast(tr("Imported BEP bundle"));
       } catch (e: any) {
-        showToast("Import failed: " + e.message);
+        showToast(tr("Import failed: ") + e.message);
       }
     };
     reader.readAsText(file);
@@ -134,36 +136,36 @@ function App() {
         const b: BepBundle = { current: doc, changelog: [] };
         await createProjectApi(b);
         setActiveProjectId(id);
-        showToast(`Project "${doc.projectName}" created`);
+        showToast(tr("Project created: {name}", { name: doc.projectName }));
       } else {
         let b: BepBundle = { ...bundle, current: doc };
         let note: string | undefined;
         if (commitOnSave) {
           const author = authorName || "unknown";
-          note = prompt("Version note:") || "Updated";
+          note = prompt(tr("Version note:")) || "Updated";
           b = commitVersion(b, author, note);
         }
         await saveBundleApi(id, b, note ? { note, author: authorName || "unknown" } : undefined);
         setBundle(b);
-        showToast(`Saved "${doc.projectName}"`);
+        showToast(tr("Saved: {name}", { name: doc.projectName }));
       }
       await refreshProjects();
       await refreshAnalytics();
       setView("projects");
     } catch (e: any) {
-      showToast("Save failed: " + e.message);
+      showToast(tr("Save failed: ") + e.message);
     }
   };
 
   const removeProject = async (id: string) => {
-    if (!confirm("Delete this project and its version history?")) return;
+    if (!confirm(tr("Delete this project and its version history?"))) return;
     try {
       await deleteProjectApi(id);
       await refreshProjects();
       await refreshAnalytics();
-      showToast("Project deleted");
+      showToast(tr("Project deleted"));
     } catch (e: any) {
-      showToast("Delete failed: " + e.message);
+      showToast(tr("Delete failed: ") + e.message);
     }
   };
 
@@ -177,16 +179,16 @@ function App() {
 
   const exportDocumentFor = (b: BepBundle) => {
     downloadFile(`${slug(b.current.projectName)}-bep.md`, bepToMarkdown(b.current), "text/markdown");
-    showToast("Markdown exported — convert to DOCX/PDF with pandoc (see docs)");
+    showToast(tr("Markdown exported — convert to DOCX/PDF with pandoc (see docs)"));
   };
 
   const exportDocxFor = async (id: string) => {
     const b = await getBundleApi(id);
     try {
       await exportDocApi(bepToMarkdown(b.current), "docx", b.current.projectName);
-      showToast("DOCX exported via pandoc");
+      showToast(tr("DOCX exported via pandoc"));
     } catch (e: any) {
-      showToast("DOCX export failed: " + e.message);
+      showToast(tr("DOCX export failed: ") + e.message);
     }
   };
 
@@ -194,16 +196,16 @@ function App() {
     const b = await getBundleApi(id);
     try {
       await exportDocApi(bepToMarkdown(b.current), "pdf", b.current.projectName);
-      showToast("PDF exported via pandoc");
+      showToast(tr("PDF exported via pandoc"));
     } catch (e: any) {
-      showToast("PDF export failed: " + e.message);
+      showToast(tr("PDF export failed: ") + e.message);
     }
   };
 
   const exportIdsFor = async (id: string) => {
     const b = await getBundleApi(id);
     downloadFile(`${slug(b.current.projectName)}-ids.xml`, bepToIds(b.current), "application/xml");
-    showToast("IDS exported (buildingSMART Information Delivery Specification)");
+    showToast(tr("IDS exported (buildingSMART Information Delivery Specification)"));
   };
 
   // ---------------- Render ----------------
@@ -242,7 +244,7 @@ function App() {
           onExportIds={exportIdsFor}
         />
         <div className="dash-import">
-          <button className="btn" onClick={() => fileInput.current?.click()} disabled={!serverOk}>Import .bep JSON</button>
+          <button className="btn" onClick={() => fileInput.current?.click()} disabled={!serverOk}>{tr("Import .bep JSON")}</button>
           <input
             ref={fileInput}
             type="file"

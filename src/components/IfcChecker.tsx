@@ -1,3 +1,4 @@
+import { useLanguage } from "../lib/language-context";
 import { useRef, useState } from "react";
 import type { BepDocument } from "../types/bep";
 import { checkIfcApi, type IfcCheckResult } from "../lib/api";
@@ -5,6 +6,7 @@ import { checkIfcApi, type IfcCheckResult } from "../lib/api";
 // IFC/IDS model-checker UI. Upload an .ifc model; it validates against the
 // checks auto-built from the open BEP's Data Exchange + LOD sections.
 export function IfcChecker({ doc }: { doc: BepDocument }) {
+  const { t: tr } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<IfcCheckResult | null>(null);
@@ -54,7 +56,7 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
       const res = await checkIfcApi(file, eff);
       setResult(res);
     } catch (e: any) {
-      setError(e.message || "IFC check failed");
+      setError(e.message || tr("IFC check failed"));
     } finally {
       setBusy(false);
     }
@@ -66,14 +68,14 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
 
   return (
     <div className="ifc-checker">
-      <h3>IFC / IDS model check</h3>
+      <h3>{tr("IFC / IDS model check")}</h3>
       <p className="muted ifc-hint">
-        Upload an .ifc model to validate it against this BEP's data-exchange requirements.
+        {tr("Upload an .ifc model to validate it against this BEP's data-exchange requirements.")}
       </p>
 
       <div className="ifc-actions">
         <button className="btn" onClick={() => inputRef.current?.click()} disabled={busy}>
-          {busy ? "Checking…" : "Upload .ifc model"}
+          {tr(busy ? "Checking…" : "Upload .ifc model")}
         </button>
         <input
           ref={inputRef}
@@ -86,7 +88,7 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
 
       {!hasEntities && (
         <p className="muted ifc-hint">
-          No LOD/exchange entities found in this BEP — checking common building elements. Add LOD matrix rows to target specific entities.
+          {tr("No LOD/exchange entities found in this BEP — checking common building elements. Add LOD matrix rows to target specific entities.")}
         </p>
       )}
 
@@ -96,7 +98,7 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
             {entities.map((e) => <span key={e} className="chip chip-on">{e}</span>)}
           </div>
         )}
-        {checks.ifcVersion && <span className="muted ifc-ver">IFC: {checks.ifcVersion}</span>}
+        {checks.ifcVersion && <span className="muted ifc-ver">{tr("IFC:")} {checks.ifcVersion}</span>}
       </div>
 
       {error && <div className="banner-error ifc-error">{error}</div>}
@@ -104,9 +106,9 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
       {result && (
         <div className={`ifc-result ${result.valid ? "ok" : "fail"}`}>
           <div className="ifc-result-head">
-            <strong>{result.valid ? "✓ Model conforms" : "✗ Issues found"}</strong>
+            <strong>{tr(result.valid ? "✓ Model conforms" : "✗ Issues found")}</strong>
             <span className="muted">
-              {result.summary.passed}/{result.summary.total} checks passed
+              {result.summary.passed}/{result.summary.total} {tr("checks passed")}
             </span>
           </div>
           <ul className="ifc-result-list">
@@ -117,7 +119,7 @@ export function IfcChecker({ doc }: { doc: BepDocument }) {
                   {r.check}
                   {r.detail && <span className="muted"> — {r.detail}</span>}
                   {r.missing && r.missing.length > 0 && (
-                    <span className="muted"> — missing: {r.missing.join(", ")}</span>
+                    <span className="muted"> {tr("— missing:")} {r.missing.join(", ")}</span>
                   )}
                 </span>
               </li>

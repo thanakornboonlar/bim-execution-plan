@@ -71,6 +71,15 @@ npm run preview  # serve the production build locally
 
 ## Usage
 
+### Interface language
+
+Use the **TH / EN** buttons on the dashboard, BEP editor, or wiki header to switch
+between Thai and English. The choice is saved in this browser and applies immediately
+without reloading or clearing the form. On first use, the interface follows the browser's
+language (Thai for `th`, English otherwise). This changes interface labels and messages;
+project content, technical option values, exports, and the technical wiki articles retain
+their original language.
+
 1. **Create a project** — enter a project name, choose **pre-appointment** or **delivery** mode, pick a template, and click **Create project**. It is saved to the server.
 2. **Fill in the 14 sections** — use the sidebar to navigate. The **inspector** (right panel) shows live compliance status, validation issues, and version history.
 3. **Commit revisions** — click **Commit revision** to snapshot the current state with a note; the change is logged to the version history and stored in the database.

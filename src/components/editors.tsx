@@ -1,3 +1,4 @@
+import { useLanguage } from "../lib/language-context";
 import { PENN_STATE_BIM_USES } from "../lib/options";
 import type { BepDocument, SoftwareItem } from "../types/bep";
 import { Field, TextField, TextArea, Select, Checkbox, Combobox, AddButton, RemoveButton, DateField, TagInput, MultiSelect, PriorityField, SearchableSelect } from "./ui";
@@ -68,6 +69,7 @@ function uid(prefix: string): string {
 
 // ---------- 1. Document Control ----------
 export function DocumentControlEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const d = doc.documentControl;
   const up = (patch: Partial<typeof d>) =>
     setDoc((x) => ({ ...x, documentControl: { ...x.documentControl, ...patch } }));
@@ -105,10 +107,10 @@ export function DocumentControlEditor({ doc, setDoc }: { doc: BepDocument; setDo
       </Field>
       {d.changes.length > 0 && (
         <div className="full">
-          <h4>Change history</h4>
+          <h4>{tr("Change history")}</h4>
           <table className="table">
             <thead>
-              <tr><th>Date</th><th>Version</th><th>Description</th><th>Author</th></tr>
+              <tr><th>{tr("Date")}</th><th>{tr("Version")}</th><th>{tr("Description")}</th><th>{tr("Author")}</th></tr>
             </thead>
             <tbody>
               {d.changes.map((c, i) => (
@@ -154,20 +156,21 @@ export function ProjectInformationEditor({ doc, setDoc }: { doc: BepDocument; se
 
 // ---------- 3. BIM Goals & Uses ----------
 export function BimGoalsEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const g = doc.bimGoals;
   const setGoals = (goals: string[]) => setDoc((x) => ({ ...x, bimGoals: { ...x.bimGoals, goals } }));
   const setUses = (uses: typeof g.uses) => setDoc((x) => ({ ...x, bimGoals: { ...x.bimGoals, uses } }));
   return (
     <div>
-      <h4>Project BIM goals</h4>
+      <h4>{tr("Project BIM goals")}</h4>
       <TagInput
         tags={g.goals}
         onChange={setGoals}
-        placeholder="type a goal + Enter"
+        placeholder={tr("type a goal + Enter")}
         suggestions={["Reduce construction conflicts through 3D coordination", "Improve cost certainty via early quantity takeoffs", "Streamline operations and maintenance handover", "Meet appointing party information requirements"]}
       />
-      <h4>BIM Uses</h4>
-      {g.uses.length === 0 && <p className="muted">No BIM uses yet.</p>}
+      <h4>{tr("BIM Uses")}</h4>
+      {g.uses.length === 0 && <p className="muted">{tr("No BIM uses yet.")}</p>}
       {g.uses.map((u) => (
         <div key={u.id} className="card">
           <div className="row">
@@ -199,13 +202,14 @@ export function BimGoalsEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetD
 
 // ---------- 4. Roles & Responsibilities ----------
 export function RolesEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const r = doc.responsibilities;
   const setRoles = (roles: typeof r.roles) => setDoc((x) => ({ ...x, responsibilities: { ...x.responsibilities, roles } }));
   const setRaci = (raci: typeof r.raci) => setDoc((x) => ({ ...x, responsibilities: { ...x.responsibilities, raci } }));
   const setActivities = (a: string[]) => setDoc((x) => ({ ...x, responsibilities: { ...x.responsibilities, raciActivities: a } }));
   return (
     <div>
-      <h4>Team roles</h4>
+      <h4>{tr("Team roles")}</h4>
       {r.roles.map((role) => (
         <div key={role.id} className="card">
           <div className="row">
@@ -217,7 +221,7 @@ export function RolesEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc 
           <div className="row">
             <Field label="Email"><TextField value={role.email} onChange={(v) => setRoles(r.roles.map((x) => x.id === role.id ? { ...x, email: v } : x))} /></Field>
             <div className="field">
-              <span className="field-label">Dedicated role</span>
+              <span className="field-label">{tr("Dedicated role")}</span>
               <Checkbox checked={role.dedicated} onChange={(v) => setRoles(r.roles.map((x) => x.id === role.id ? { ...x, dedicated: v } : x))} label="Dedicated" />
             </div>
           </div>
@@ -227,19 +231,19 @@ export function RolesEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc 
       <AddButton label="Add role" onClick={() => setRoles([...r.roles, { id: uid("role"), role: "", person: "", organization: "", email: "", scope: "", dedicated: false }])} />
       {r.roles.length > 0 && (
         <>
-          <h4>RACI matrix</h4>
+          <h4>{tr("RACI matrix")}</h4>
           <Field label="Activities (one per line)">
             <TagInput
               tags={r.raciActivities}
               onChange={setActivities}
-              placeholder="type an activity + Enter"
+              placeholder={tr("type an activity + Enter")}
               suggestions={["3D Coordination", "Design Authoring", "Clash Detection", "Model Quality Check", "Information Handover"]}
             />
           </Field>
           {r.raciActivities.length > 0 && (
             <table className="table">
               <thead>
-                <tr><th>Activity</th>{r.roles.map((role) => <th key={role.id}>{role.role}</th>)}</tr>
+                <tr><th>{tr("Activity")}</th>{r.roles.map((role) => <th key={role.id}>{role.role}</th>)}</tr>
               </thead>
               <tbody>
                 {r.raciActivities.map((act) => (
@@ -297,6 +301,7 @@ export function CollaborationEditor({ doc, setDoc }: { doc: BepDocument; setDoc:
 
 // ---------- 6. Data Exchange ----------
 export function DataExchangeEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const d = doc.dataExchange;
   const up = (patch: Partial<typeof d>) => setDoc((x) => ({ ...x, dataExchange: { ...x.dataExchange, ...patch } }));
   const setExchanges = (exchanges: typeof d.exchanges) => setDoc((x) => ({ ...x, dataExchange: { ...x.dataExchange, exchanges } }));
@@ -310,8 +315,8 @@ export function DataExchangeEditor({ doc, setDoc }: { doc: BepDocument; setDoc: 
           <Combobox value={d.mvd} onChange={(v) => up({ mvd: v })} options={MVD_OPTIONS} />
         </Field>
       </div>
-      <h4>Information exchanges</h4>
-      {d.exchanges.length === 0 && <p className="muted">No exchanges defined yet.</p>}
+      <h4>{tr("Information exchanges")}</h4>
+      {d.exchanges.length === 0 && <p className="muted">{tr("No exchanges defined yet.")}</p>}
       {d.exchanges.map((e) => (
         <div key={e.id} className="card">
           <div className="row">
@@ -348,30 +353,32 @@ function SoftwareList({
   softwareOptions: string[];
   onChange: (items: SoftwareItem[]) => void;
 }) {
+  const { t: tr } = useLanguage();
   return (
     <div>
-      <h4>{title}</h4>
+      <h4>{tr(title)}</h4>
       {items.map((s) => (
         <div key={s.id} className="row">
-          <SearchableSelect value={s.discipline} placeholder="Discipline" onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, discipline: v } : x))} options={SOFTWARE_DISCIPLINES} />
-          <SearchableSelect value={s.software} placeholder="Software" onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, software: v } : x))} options={softwareOptions} />
-          <TextField value={s.version} placeholder="Version" onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, version: v } : x))} />
+          <SearchableSelect value={s.discipline} placeholder={tr("Discipline")} onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, discipline: v } : x))} options={SOFTWARE_DISCIPLINES} />
+          <SearchableSelect value={s.software} placeholder={tr("Software")} onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, software: v } : x))} options={softwareOptions} />
+          <TextField value={s.version} placeholder={tr("Version")} onChange={(v) => onChange(items.map((x) => x.id === s.id ? { ...x, version: v } : x))} />
           <RemoveButton onClick={() => onChange(items.filter((x) => x.id !== s.id))} />
         </div>
       ))}
-      <AddButton label={`Add ${title.toLowerCase()}`} onClick={() => onChange([...items, { id: uid("sw"), discipline: "", software: "", version: "", purpose: "" }])} />
+      <AddButton label="Add software" onClick={() => onChange([...items, { id: uid("sw"), discipline: "", software: "", version: "", purpose: "" }])} />
     </div>
   );
 }
 
 export function SoftwareEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const s = doc.software;
   const set = (patch: Partial<typeof s>) => setDoc((x) => ({ ...x, software: { ...x.software, ...patch } }));
   return (
     <div>
-      <SoftwareList title="Authoring software" items={s.authoring} softwareOptions={AUTHORING_SOFTWARE} onChange={(items) => set({ authoring: items })} />
-      <SoftwareList title="Coordination / clash detection" items={s.coordination} softwareOptions={COORDINATION_SOFTWARE} onChange={(items) => set({ coordination: items })} />
-      <SoftwareList title="Analysis / simulation" items={s.analysis} softwareOptions={[...AUTHORING_SOFTWARE, ...COORDINATION_SOFTWARE]} onChange={(items) => set({ analysis: items })} />
+      <SoftwareList title={tr("Authoring software")} items={s.authoring} softwareOptions={AUTHORING_SOFTWARE} onChange={(items) => set({ authoring: items })} />
+      <SoftwareList title={tr("Coordination / clash detection")} items={s.coordination} softwareOptions={COORDINATION_SOFTWARE} onChange={(items) => set({ coordination: items })} />
+      <SoftwareList title={tr("Analysis / simulation")} items={s.analysis} softwareOptions={[...AUTHORING_SOFTWARE, ...COORDINATION_SOFTWARE]} onChange={(items) => set({ analysis: items })} />
       <div className="full"><Field label="Hardware requirements"><TextArea value={s.hardware} onChange={(v) => set({ hardware: v })} /></Field></div>
     </div>
   );
@@ -403,6 +410,7 @@ export function StandardsEditor({ doc, setDoc }: { doc: BepDocument; setDoc: Set
 
 // ---------- 9. Level of Development ----------
 export function LodEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const l = doc.lod;
   const up = (patch: Partial<typeof l>) => setDoc((x) => ({ ...x, lod: { ...x.lod, ...patch } }));
   const setMatrix = (matrix: typeof l.matrix) => setDoc((x) => ({ ...x, lod: { ...x.lod, matrix } }));
@@ -414,14 +422,14 @@ export function LodEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc })
         </Field>
         <Field label="LOIN framework"><TextField value={l.loinFramework} onChange={(v) => up({ loinFramework: v })} /></Field>
       </div>
-      <h4>LOD / LOIN matrix</h4>
-      {l.matrix.length === 0 && <p className="muted">No matrix entries yet.</p>}
+      <h4>{tr("LOD / LOIN matrix")}</h4>
+      {l.matrix.length === 0 && <p className="muted">{tr("No matrix entries yet.")}</p>}
       {l.matrix.map((row) => (
         <div key={row.id} className="row">
-          <Combobox value={row.element} placeholder="Element / system" onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, element: v } : x))} options={LOD_ELEMENTS} />
-          <Combobox value={row.stage} placeholder="Stage" onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, stage: v } : x))} options={LOD_STAGES} />
-          <Combobox value={row.level} placeholder="LOD / LOIN" onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, level: v } : x))} options={LOD_LEVELS} />
-          <Combobox value={row.responsibleParty} placeholder="Responsible" onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, responsibleParty: v } : x))} options={RESPONSIBLE_ROLES} />
+          <Combobox value={row.element} placeholder={tr("Element / system")} onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, element: v } : x))} options={LOD_ELEMENTS} />
+          <Combobox value={row.stage} placeholder={tr("Stage")} onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, stage: v } : x))} options={LOD_STAGES} />
+          <Combobox value={row.level} placeholder={tr("LOD / LOIN")} onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, level: v } : x))} options={LOD_LEVELS} />
+          <Combobox value={row.responsibleParty} placeholder={tr("Responsible")} onChange={(v) => setMatrix(l.matrix.map((x) => x.id === row.id ? { ...x, responsibleParty: v } : x))} options={RESPONSIBLE_ROLES} />
           <RemoveButton onClick={() => setMatrix(l.matrix.filter((x) => x.id !== row.id))} />
         </div>
       ))}
@@ -464,6 +472,7 @@ export function QualityControlEditor({ doc, setDoc }: { doc: BepDocument; setDoc
 
 // ---------- 12. Delivery ----------
 export function DeliveryEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetDoc }) {
+  const { t: tr } = useLanguage();
   const d = doc.delivery;
   const up = (patch: Partial<typeof d>) => setDoc((x) => ({ ...x, delivery: { ...x.delivery, ...patch } }));
   const setMilestones = (ms: typeof d.milestones) => setDoc((x) => ({ ...x, delivery: { ...x.delivery, milestones: ms } }));
@@ -472,8 +481,8 @@ export function DeliveryEditor({ doc, setDoc }: { doc: BepDocument; setDoc: SetD
       <Field label="Work stage reference (e.g. RIBA Plan of Work)">
         <Combobox value={d.workStageReference} onChange={(v) => up({ workStageReference: v })} options={WORK_STAGE_REFERENCES} />
       </Field>
-      <h4>Milestones & information exchanges</h4>
-      {d.milestones.length === 0 && <p className="muted">No milestones yet.</p>}
+      <h4>{tr("Milestones & information exchanges")}</h4>
+      {d.milestones.length === 0 && <p className="muted">{tr("No milestones yet.")}</p>}
       {d.milestones.map((m) => (
         <div key={m.id} className="card">
           <div className="row">

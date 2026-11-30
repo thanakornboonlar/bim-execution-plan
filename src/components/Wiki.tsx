@@ -1,3 +1,5 @@
+import { LanguageSwitcher } from "../lib/i18n";
+import { useLanguage } from "../lib/language-context";
 import { useState } from "react";
 import { Markdown } from "./Markdown";
 
@@ -35,6 +37,7 @@ export const WIKI_PAGES: WikiPage[] = [
 ];
 
 export function Wiki({ onBack }: { onBack: () => void }) {
+  const { t: tr, language } = useLanguage();
   const [activeId, setActiveId] = useState("overview");
   const active = WIKI_PAGES.find((p) => p.id === activeId) ?? WIKI_PAGES[0];
 
@@ -42,27 +45,28 @@ export function Wiki({ onBack }: { onBack: () => void }) {
     <div className="wiki-app">
       <header className="wiki-head">
         <div className="wiki-head-left">
-          <button className="btn btn-ghost" onClick={onBack}>← Dashboard</button>
-          <h1>BIM Execution Plan Studio — Wiki</h1>
+          <button className="btn btn-ghost" onClick={onBack}>{tr("← Dashboard")}</button>
+          <h1>{tr("BIM Execution Plan Studio — Wiki")}</h1>
         </div>
-        <span className="pill pill-mode">documentation</span>
+        <LanguageSwitcher />
       </header>
 
       <div className="wiki-body">
         <aside className="wiki-nav">
-          <div className="wiki-nav-label">Contents</div>
+          <div className="wiki-nav-label">{tr("Contents")}</div>
           {WIKI_PAGES.map((p) => (
             <button
               key={p.id}
               className={`wiki-nav-item ${p.id === activeId ? "active" : ""}`}
               onClick={() => setActiveId(p.id)}
             >
-              {p.title}
+              {tr(p.title)}
             </button>
           ))}
         </aside>
 
         <main className="wiki-content">
+          {language === "th" && <p className="muted">{tr("Technical documentation is currently available in English.")}</p>}
           <Markdown source={active.source} />
         </main>
       </div>
